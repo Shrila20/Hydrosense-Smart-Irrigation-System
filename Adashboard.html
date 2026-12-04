@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap Bundle with Popper.js (Required for dropdowns) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/update.css" />
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar -->
+        <div
+          class="col-md-2 vh-100 d-flex justify-content-center align-items-center sidebar"
+          style="background-color: lightblue"
+        >
+          <img
+            src="images/Logo.jpg"
+            alt="Logo"
+            class="rounded-circle"
+            style="width: 230px; height: 230px"
+          />
+        </div>
+          <!-- Main Content -->
+          <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center py-3 px-4" style="background-color: lightblue;">
+              <span id="current-time" style="font-size: 25px; color: black"></span>
+                <span style="font-size: 47px; color: black;">Welcome Admin!</span>
+                <div class="d-flex align-items-center">
+                  <!-- Notification Bell -->
+                  <button class="btn btn-outline-dark position-relative me-3" onclick="showRequests()">
+                   <img src="images/bell.png" alt="bell Icon" class="rounded-circle" style="width: 50px; height: 50px;">
+                   <span id="notificationCount" class="notification-badge">0</span>
+                   </button>
+                   <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" id="adminMenuBtn" type="button" data-bs-toggle="dropdown">
+                    <img src="images/admin.png" alt="User Icon" class="rounded-circle" style="width: 50px; height: 50px;">
+                    </button>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item d-flex justify-content-between align-items-center" href="#" onclick="openChangeUsernameModal()">
+                    Change Username <span id="requestBadge" class="notification-badge"></span>
+                  </a>
+                <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                </ul>
+                </div>
+            </div>
+              </div>         
+          <!-- Navigation Sections -->
+          <div class="sections">
+            <div class="section-item" onclick="loadContent('home')">Home</div>
+            <div class="section-item" onclick="loadContent('about')">About us</div>
+            <div class="section-item" onclick="loadContent('time-schedule')">Time Schedule</div>
+            <div class="section-item" onclick="loadContent('water-flow-control')" style= "padding: 20px; width: fit-content;" >Water Flow Control</div>
+        </div>
+        
+        <div class="modal" tabindex="-1" id="changeUsernameModal">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Change Username</h5>
+                <!-- <button type="button" class="btn-close" data-bs-dismiss="modal"></button> -->
+                <span class="close" data-bs-dismiss="modal">&times;</span>
+              </div>
+              <div class="modal-body">
+                <input type="text" id="newUsername" class="form-control" placeholder="Enter new username" />
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="updateUsername()">Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+ <!-- Dynamic Content Area -->
+ <div id="dynamic-content" class="mt-4"></div>
+
+ <!-- Requests Table (Initially Hidden) -->
+ <div id="requestModal" class="modal">
+  <div class="modal-content">
+      <span class="close" onclick="closeRequests()">&times;</span>
+      <!-- Pending Requests -->
+      <div id="request-table-container">
+          <h3>Pending Requests</h3>
+          <table class="table">
+              <thead>
+                  <tr>
+                      <th>Sr.No</th>
+                      <th>Task</th>
+                      <th>Start Time</th>
+                      <th>End Time</th>
+                      <th>Status</th>
+                  </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+          </table>
+      </div>
+                  <div id="accepted-table-container" style="display: none;">
+                    <h2>Accepted Requests</h2>
+                    <table class="table table-success">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Task</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accepted-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- Rejected Requests Table -->
+                <div id="rejected-table-container" style="display: none;">
+                    <h2>Rejected Requests</h2>
+                    <table class="table table-danger">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Task</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rejected-table-body"></tbody>
+                    </table>
+                </div>
+                </div>
+</div>
+</div>
+<script>
+  function closeModal() {
+  document.getElementById("updateModal").style.display = "none";
+}
+
+</script>
+<!-- Update Schedule Modal -->
+<div id="updateModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2>Update Schedule</h2>
+    <form id="updateForm">
+      <label for="updateDescription">Task Description:</label>
+      <input type="text" id="updateDescription" required />
+      <label for="updateStartTime">Start Time:</label>
+      <input type="time" id="updateStartTime" required />
+      <label for="updateEndTime">End Time:</label>
+      <input type="time" id="updateEndTime" required />
+      <input type="hidden" id="updateIndex" />
+      <button type="submit">Update</button>
+    </form>
+  </div>
+</div>
+    <!-- Firebase Initialization -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+      import {
+        getFirestore,
+        doc,
+        updateDoc,
+        arrayUnion,
+        getDoc,
+        collection,
+        deleteField ,
+        addDoc,
+        setDoc
+      } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+      const firebaseConfig = {
+        apiKey: "AIzaSyBlWNHqOEGdoqOBbaQYiP85fV9nEe0RWoU",
+        authDomain: "hydrosense-8c2bb.firebaseapp.com",
+        projectId: "hydrosense-8c2bb",
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+      import { onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+function listenForWaterFlowUpdates() {
+    const sensorDocRef = doc(db, "hydrosense", "sensors");
+
+    // Listen for real-time updates
+    onSnapshot(sensorDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+            const sensorData = docSnap.data();
+
+            // Loop through all schedule toggles and update them
+            document.querySelectorAll(".waterFlowToggle").forEach((toggle) => {
+                const scheduleId = toggle.getAttribute("data-schedule-id");
+                if (sensorData[scheduleId]) {
+                    toggle.checked = sensorData[scheduleId] === "on";
+                }
+            });
+
+            console.log("UI updated from Firestore changes!");
+        }
+    }, (error) => {
+        console.error("Error fetching real-time updates:", error);
+    });
+}
+
+// Call this function when the page loads
+listenForWaterFlowUpdates();
+
+async function fetchMoisture() {
+    const sensorDocRef = doc(db, "hydrosense", "sensors"); // Adjust path if different
+    try {
+      const docSnap = await getDoc(sensorDocRef);
+      if (docSnap.exists()) {
+            let moisture = docSnap.data().moisture || 0; // Get moisture value
+            
+            let moistureValueElement = document.getElementById("soil-moisture");
+            let moistureConditionElement = document.getElementById("moistureCondition");
+
+            if (!moistureValueElement || !moistureConditionElement) {
+                console.error("Error: 'moistureValue' or 'moistureCondition' element not found in the DOM!");
+                return;} // Stop execution if elements are missing
+            moistureValueElement.innerText = moisture;
+            moistureConditionElement.innerText = moisture >= 50 ? "Wet" : "Dry";
+      } else {
+        console.error("No sensor data found!");
+      }
+    } catch (error) {
+      console.error("Error fetching sensor data:", error);
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    fetchMoisture(); // Initial fetch after the page loads
+    setInterval(fetchMoisture, 10000); // Fetch data every 10 seconds
+});
+
+      // Schedule Data Insertion into Firestore
+      async function addSchedule() {
+        const task = document.getElementById("task").value.trim();
+        const stime = document.getElementById("start_time").value.trim();
+        const etime = document.getElementById("end_time").value.trim();
+
+        // Check if any field is empty
+        if (!task || !stime || !etime) {
+          alert("All fields are required!");
+          return;
+        }
+        try {
+        const scheduleDocRef = doc(db, "hydrosense", "schedule");
+        const scheduleSnap = await getDoc(scheduleDocRef);
+
+        if (scheduleSnap.exists()) {
+            const schedules = scheduleSnap.data().schedules || [];
+
+            // Check for time clashes
+            const isClashing = schedules.some(schedule => {
+                return (
+                    (stime >= schedule.start_time && stime < schedule.end_time) || 
+                    (etime > schedule.start_time && etime <= schedule.end_time) ||
+                    (stime <= schedule.start_time && etime >= schedule.end_time) // Full overlap
+                );
+            });
+
+            if (isClashing) {
+                alert("Time conflict detected! Please select a different time.");
+                return;
+            }
+
+          await updateDoc(scheduleDocRef, {
+            schedules: arrayUnion({
+              description: task,
+              start_time: stime,
+              end_time: etime,
+            }),
+          });
+
+          alert("Schedule added successfully!");
+          fetchSchedules(); // Refresh the table
+        }} catch (error) {
+          alert("Failed to add schedule: " + error.message);
+        }
+      }
+    
+      // Toggle switch functionality for independent schedules
+window.toggleWaterFlow = async function (event, scheduleId) {
+    const toggle = event.target;
+    const newState = toggle.checked ? "on" : "off";
+
+    try {
+        const sensorDocRef = doc(db, "hydrosense", "sensors");
+
+        // Fetch current sensor data
+        const docSnap = await getDoc(sensorDocRef);
+        
+        if (!docSnap.exists()) {
+            console.error("Firestore document not found!");
+            alert("Error: Sensor data not found.");
+            toggle.checked = !toggle.checked; // Revert toggle
+            return;
+        }
+
+        const sensorData = docSnap.data();
+        console.log("Sensor Data:", sensorData); // Debugging log
+
+        // Ensure we access moistureLevel correctly
+        const moistureLevel = sensorData?.moisture ?? 0; 
+        console.log(`Current Moisture Level: ${moistureLevel}%`);
+
+        // Prevent turning "on" if moisture level is above 50
+        if (newState === "on" && moistureLevel > 50) {
+            alert(`Cannot turn on water! Moisture level is too high (${moistureLevel}%).`);
+            toggle.checked = false; // Ensure UI reflects restriction
+            return;
+        }
+        // Disable toggle to prevent multiple rapid updates
+        toggle.disabled = true;
+
+        // Update Firestore with new state
+        await updateDoc(sensorDocRef, {
+            [scheduleId]: newState
+        });
+
+        console.log(`Water flow for ${scheduleId} updated to: ${newState}`);
+    } catch (error) {
+        console.error("Error updating water flow state:", error);
+        alert("Failed to update state: " + error.message);
+        toggle.checked = !toggle.checked; // Revert toggle on error
+    } finally {
+        // Re-enable toggle after update attempt
+        toggle.disabled = false;
+    }
+};
+      // Fetch schedules from Firestore
+      async function fetchSchedules() {
+        const scheduleTable = document.getElementById("scheduleTable");
+        try {
+          const scheduleDocRef = doc(db, "hydrosense", "schedule");
+          const sensorDocRef = doc(db, "hydrosense", "sensors");
+          const scheduleSnap = await getDoc(scheduleDocRef);
+          const sensorSnap = await getDoc(sensorDocRef);
+
+          if (scheduleSnap.exists()) {
+            const schedules = scheduleSnap.data().schedules || [];
+            const sensorData = sensorSnap.exists() ? sensorSnap.data() : {};
+
+            const table = document.getElementById("scheduleTable");
+            table.innerHTML = "";
+
+            schedules.forEach((schedule, index) => {
+              const scheduleId = `schedule${index + 1}`;
+              const isChecked = sensorData[scheduleId] === "on" ? "checked" : "";
+
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                <td>${schedule.description}</td>
+                <td>${schedule.start_time} - ${schedule.end_time}</td>
+                  <td>
+                <button class="btn btn-primary update-btn" data-index="${index}">Update</button>
+            <button class="btn btn-danger delete-btn" data-index="${index}">Delete</button>
+          </td>
+                <td>
+                  <label class="form-switch">
+                    <input type="checkbox" class="waterFlowToggle" data-schedule-id="${scheduleId}" onchange="toggleWaterFlow(event, '${scheduleId}')" ${isChecked} />
+                    <span class="slider"></span>
+                  </label>
+                </td>
+              `;
+              table.appendChild(row);
+            });
+            // Add click event listener to delete buttons
+            document.querySelectorAll(".delete-btn").forEach((button) => {
+              button.addEventListener("click", async function () {
+                const index = this.getAttribute("data-index");
+                await deleteSchedule(index);
+                fetchSchedules(); // Refresh the schedule list
+              });
+            });
+            // Add event listeners to update buttons // new code 
+            document.querySelectorAll(".update-btn").forEach((button) => {
+  button.addEventListener("click", function () {
+    const index = this.getAttribute("data-index");
+    // Call openModal with the current schedule data instead of updateSchedule
+    openModal(index, schedules[index]);
+  });
+});
+
+          } else {
+            alert("No schedules found.");
+          }
+        } catch (error) {
+          alert("Error fetching schedules: " + error.message);
+        }
+      }
+
+      // Delete a schedule
+      async function deleteSchedule(index) {
+    try {
+        const scheduleDocRef = doc(db, "hydrosense", "schedule");
+        const sensorDocRef = doc(db, "hydrosense", "sensors");
+
+        // Get current schedules
+        const scheduleSnap = await getDoc(scheduleDocRef);
+        const sensorSnap = await getDoc(sensorDocRef);
+
+        if (!scheduleSnap.exists() || !sensorSnap.exists()) {
+            alert("No schedules found to delete.");
+            return;
+        }
+
+        let schedules = scheduleSnap.data().schedules || [];
+        let sensorData = sensorSnap.data();
+
+        if (index < 0 || index >= schedules.length) {
+            alert("Invalid schedule index.");
+            return;
+        }
+
+        // Remove the selected schedule
+        schedules.splice(index, 1);
+        await updateDoc(scheduleDocRef, { schedules });
+
+        // Prepare the updates for sensor document
+        let updates = {};
+        for (let i = index; i < schedules.length; i++) {
+            let oldKey = `schedule${i + 2}`; // Shifted keys
+            let newKey = `schedule${i + 1}`;
+
+            // Move the old data to the new key
+            updates[newKey] = sensorData[oldKey] || "off";
+            updates[`manualOverride_${newKey}`] = sensorData[`manualOverride_${oldKey}`] || false;
+            updates[`lastProcessedTime_${newKey}`] = sensorData[`lastProcessedTime_${oldKey}`] || -1;
+        }
+
+        // Delete the last key since it got shifted
+        let lastKey = `schedule${schedules.length + 1}`;
+        updates[lastKey] = deleteField();
+        updates[`manualOverride_${lastKey}`] = deleteField();
+        updates[`lastProcessedTime_${lastKey}`] = deleteField();
+
+        // Update Firestore
+        await updateDoc(sensorDocRef, updates);
+
+        alert("Schedule deleted successfully!");
+    } catch (error) {
+        alert("Error deleting schedule: " + error.message);
+    }
+}
+
+      // Dynamic Content Loader
+      window.loadContent = function (section) {
+        const contentArea = document.getElementById("dynamic-content");
+        switch (section) {
+          case "home":
+            contentArea.innerHTML = `
+                 <div class="home-container">
+                      <div class="info-box">
+                        <h3>Current Time Schedule</h3>
+                        <table class="table">
+                          <thead>
+                            <tr>
+                              <th>Description</th>
+                              <th>Time</th>
+                            </tr>
+                          </thead>
+                          <tbody id="scheduleTable"></tbody>
+                        </table>
+                      </div>
+                      <div class="info-box">
+                        <h4>Soil Status</h4>
+                        <p><strong>Temperature:</strong> <span id="soil-temp">--</span> °C</p>
+                        <p><strong>Moisture:</strong> <span id="soil-moisture">--</span> %</p>
+                       <p><strong>Condition:</strong> <span id="moistureCondition">Dry</span></p>
+
+                         
+                      </div>
+                    </div>
+
+                  `;
+                  setTimeout(() => {
+        setupFirebaseListener();
+    }, 500);
+                 // window.loadSchedules_home = loadSchedules_home;
+
+                  //fetchSoilData();
+                  break;
+                  
+
+          case "about":
+            contentArea.innerHTML = `
+           <div class="container mt-5">
+    <p class="text-center" style="font-size: large; font-weight: 500; background-color: lightblue;">
+        At Hydrosense, we are dedicated to revolutionizing water management through
+        smart and innovative solutions. Our team of experts is committed to providing
+        efficient, sustainable, and user-friendly systems that help conserve water resources
+        and optimize usage. By integrating advanced technology, we empower individuals
+        and businesses to make informed decisions for a better future.
+    </p>
+
+    <h2 class="team-heading">Team Members</h2>
+    <div class="row mt-4 text-center">
+      <div class="col-md-4">
+            <img src="images/gitika.jpg" class="img-fluid rounded-circle" alt="Team Member 1">
+            <h5>Gitika Raiker</h5>
+            <p>Documentation</p>
+        </div>
+        <div class="col-md-4">
+            <img src="images/sherlyn.jpg" class="img-fluid rounded-circle" alt="Team Member 2">
+            <h5>Sherlyn Xavier</h5>
+            <p>Back-End Developer</p>
+        </div>
+        <div class="col-md-4">
+            <img src="images/shrila.jpg" class="img-fluid rounded-circle" alt="Team Member 3">
+            <h5>Shrila Naik Tari</h5>
+            <p>Back-End Developer</p>
+        </div>
+    </div>
+
+    <div class="row mt-4 text-center">
+        <div class="col-md-4">
+            <img src="images/sujal.jpg" class="img-fluid rounded-circle" alt="Team Member 4">
+            <h5>Sujal Naik</h5>
+            <p>Front-End Developer</p>
+        </div>
+        <div class="col-md-4">
+            <img src="images/sujalr.jpg" class="img-fluid rounded-circle" alt="Team Member 5">
+            <h5>Sujal Redkar</h5>
+            <p>Financer</p>
+        </div>
+         <div class="col-md-4">
+            <img src="images/varun.jpg" class="img-fluid rounded-circle" alt="Team Member 6">
+            <h5>Varun Rivanker</h5>
+            <p>Hardware Techno</p>
+        </div>
+    </div>
+</div>
+            `;
+            break;
+
+            case "time-schedule":
+    contentArea.innerHTML = `
+      <div class="schedule-container">
+        <h1>Time Schedule</h1>
+        <form id="scheduleForm">
+          <div class="mb-3">
+            <label for="task" class="form-label">Task</label>
+            <input
+              type="text"
+              id="task"
+              class="form-control"
+              placeholder="Enter task description"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="start_time" class="form-label">Start Time</label>
+            <input type="time" id="start_time" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label for="end_time" class="form-label">End Time</label>
+            <input type="time" id="end_time" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Add Task</button>
+        </form>
+        <table class="mt-3 table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Time</th>
+              <th>Actions</th>
+              <th>On/Off</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTable"></tbody>
+        </table>
+      </div>
+    `;
+
+    // 🔹 Attach event listener after content is loaded
+    document.getElementById("scheduleForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        await addSchedule();
+        fetchSchedules();
+        this.reset();
+    });
+
+    fetchSchedules();
+    break;
+
+
+            case "water-flow-control":
+              contentArea.innerHTML = `
+          
+ <!-- Water Flow Control Section -->
+<div class="container mt-4">
+  <h2 >Water Flow Control</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Schedule No.</th>
+        <th>Time</th>
+        <th>Water Flow (L/min)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>08:00 AM - 09:00 AM</td>
+        <td>
+          <input
+            type="text"
+            id="water_value"
+            class="form-control"
+            placeholder="Enter Water value"
+            required
+          />
+          <small id="error-message" class="text-danger" style="display: none;">Only numeric values allowed</small>
+        </td>
+        <td>
+          <button class="btn btn-success" id="activateBtn">Activate</button>
+          <button class="btn btn-danger" id="deactivateBtn">Deactivate</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Water Flow Display and Control Buttons -->
+  <div class="mt-3">
+    <h4>Current Water Flow: <span id="currentFlow">0</span> L/min</h4>
+    <button class="btn btn-primary" id="startWaterFlow">Start Water Flow</button>
+    <button class="btn btn-secondary" id="stopWaterFlow">Stop Water Flow</button>
+  </div>
+</div>
+            `;
+            break;
+        }
+      };
+     
+  //    loadSchedules_home();
+
+      loadContent("home");
+
+      function updateCurrentTime() {
+  const now = new Date();
+  const hours = String(now.getHours()).padStart(2, '0'); // 24-hour format
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  
+  document.getElementById("current-time").innerText = `${hours}:${minutes}:${seconds}`;
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  updateCurrentTime(); // Call after DOM is fully loaded
+  setInterval(updateCurrentTime, 1000);
+});
+const alertCache = new Map();
+
+
+//  Separate function to monitor alerts at intervals
+async function checkforupdates() {
+    const now = new Date();
+    const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+
+    const scheduleDocRef = doc(db, "hydrosense", "schedule");
+    const sensorDocRef = doc(db, "hydrosense", "sensors");
+
+    try {
+        console.log(`Running moisture check at ${currentTime}`);
+
+        const scheduleSnap = await getDoc(scheduleDocRef);
+        const sensorSnap = await getDoc(sensorDocRef);
+
+        if (!scheduleSnap.exists() || !sensorSnap.exists()) {
+            return;
+        }
+
+        let schedules = scheduleSnap.data().schedules || [];
+        let sensorData = sensorSnap.data();
+        let currentMoisture = sensorData?.moisture ?? 0; // Correct field name
+
+        console.log(`Current Moisture Level: ${currentMoisture}%`);
+
+        let updatedStates = {};
+
+        for (let index = 0; index < schedules.length; index++) {
+            const schedule = schedules[index];
+            const scheduleId = `schedule${index + 1}`;
+            let isCurrentlyOn = sensorData[scheduleId] === "on";
+
+            console.log(`Checking ${scheduleId}: ${sensorData[scheduleId]}`);
+
+            // Turn OFF if moisture increases mid-schedule
+            if (currentMoisture > 50 && isCurrentlyOn) {
+                alert(`High Moisture Alert! Moisture Level: ${currentMoisture}% - Turning OFF ${scheduleId}`);
+            } 
+            // Start schedule at the right time
+            else if (currentTime === schedule.start_time) {
+                if (currentMoisture > 50) {
+                    alert(`Schedule ${scheduleId} skipped due to high moisture (${currentMoisture}%).`);
+                }   } 
+        }
+    } catch (error) {
+    }
+}
+
+setInterval(checkforupdates, 60000);
+checkforupdates() 
+
+async function checkAndUpdateState() {
+    const now = new Date();
+    const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+    const currentMinute = now.getMinutes(); // Get the minute
+
+    const scheduleDocRef = doc(db, "hydrosense", "schedule");
+    const sensorDocRef = doc(db, "hydrosense", "sensors");
+
+    try {
+        console.log(`Running moisture check at ${currentTime}`);
+
+        const [scheduleSnap, sensorSnap] = await Promise.all([
+            getDoc(scheduleDocRef),
+            getDoc(sensorDocRef),
+        ]);
+
+        if (!scheduleSnap.exists() || !sensorSnap.exists()) {
+            console.error("Schedule or Sensor document not found!");
+            return;
+        }
+
+        let schedules = Array.isArray(scheduleSnap.data().schedules) ? scheduleSnap.data().schedules : [];
+        let sensorData = sensorSnap.data();
+        let currentMoisture = sensorData?.moisture ?? 0;
+
+        console.log(`Current Moisture Level: ${currentMoisture}%`);
+
+        let updatedStates = {};
+
+        for (let index = 0; index < schedules.length; index++) {
+            const schedule = schedules[index];
+            const scheduleId = `schedule${index + 1}`;
+            let isCurrentlyOn = sensorData[scheduleId] === "on";
+            let lastProcessedTime = sensorData[`lastProcessedTime_${scheduleId}`] ?? -1; // Get last processed minute
+            let manualOverride = sensorData[`manualOverride_${scheduleId}`] ?? false;
+
+            if (!schedule.start_time || !schedule.end_time) continue;
+
+            console.log(
+                `Checking ${scheduleId}: ${sensorData[scheduleId]}, ` +
+                `Override: ${manualOverride}, Last Processed: ${lastProcessedTime}`
+            );
+
+            // Turn OFF if moisture is too high
+            if (currentMoisture > 50 && isCurrentlyOn) {
+                updatedStates[scheduleId] = "off";
+                updatedStates[`manualOverride_${scheduleId}`] = false; // Reset manual override when system turns off
+                updatedStates[`lastProcessedTime_${scheduleId}`] = currentMinute; // Update last processed time
+                console.log(`High Moisture (${currentMoisture}%)! Turning OFF ${scheduleId}`);
+            }
+            // Start schedule at the right time (if no manual override and not processed in the same minute)
+            else if (currentTime === schedule.start_time) {
+                if (manualOverride) {
+                    console.log(`${scheduleId} manually overridden. Keeping it OFF.`);
+                } else if (currentMoisture > 50) {
+                    updatedStates[scheduleId] = "off";
+                    updatedStates[`lastProcessedTime_${scheduleId}`] = currentMinute;
+                    console.log(`High Moisture (${currentMoisture}%), keeping ${scheduleId} OFF`);
+                } else if (lastProcessedTime !== currentMinute) {
+                    updatedStates[scheduleId] = "on"; // Only turn ON if not already processed this minute
+                    updatedStates[`lastProcessedTime_${scheduleId}`] = currentMinute;
+                    console.log(`Low Moisture (${currentMoisture}%), turning ON ${scheduleId}`);
+                }
+            }
+            // Stop watering at end time and reset override
+            else if (currentTime === schedule.end_time) {
+                updatedStates[scheduleId] = "off";
+                updatedStates[`manualOverride_${scheduleId}`] = false; // Reset override
+                updatedStates[`lastProcessedTime_${scheduleId}`] = currentMinute;
+                console.log(`${scheduleId} schedule ended. Turning OFF.`);
+            }
+            // Keep the previous state
+            else {
+                updatedStates[scheduleId] = sensorData[scheduleId] || "off";
+            }
+        }
+
+        if (Object.keys(updatedStates).length > 0) {
+            await updateDoc(sensorDocRef, updatedStates, { merge: true });
+            console.log("Sensor states updated:", updatedStates);
+        }
+    } catch (error) {
+        console.error("Error updating schedule state:", error);
+    }
+}
+
+// Function to manually turn OFF a switch and set override
+async function manualTurnOff(scheduleId) {
+    const sensorDocRef = doc(db, "hydrosense", "sensors");
+    const now = new Date();
+    const currentMinute = now.getMinutes();
+
+    try {
+        await updateDoc(sensorDocRef, {
+            [scheduleId]: "off",
+            [`manualOverride_${scheduleId}`]: true, // Set override flag
+            [`lastProcessedTime_${scheduleId}`]: currentMinute, // Prevent turning on in same minute
+        });
+        console.log(`${scheduleId} manually turned OFF and override set.`);
+    } catch (error) {
+        console.error("Error setting manual override:", error);
+    }
+}
+
+// Run immediately and every 10 seconds
+setInterval(checkAndUpdateState, 10000);
+checkAndUpdateState();
+
+
+function listenForMoistureUpdates() {
+    const sensorDocRef = doc(db, "hydrosense", "sensors");
+
+    // Listen for real-time updates
+    onSnapshot(sensorDocRef, async (docSnap) => {
+        if (!docSnap.exists()) {
+            console.error("Sensors document not found!");
+            return;
+        }
+
+        let sensorData = docSnap.data();
+        let currentMoisture = sensorData?.moistureLevel ?? 0;
+        let updatedStates = {};
+
+        console.log(`Live Moisture Update: ${currentMoisture}%`);
+
+        // Fetch schedule data
+        const scheduleDocRef = doc(db, "hydrosense", "schedule");
+        const scheduleSnap = await getDoc(scheduleDocRef);
+        if (!scheduleSnap.exists()) {
+            console.error("❌ Schedule document not found!");
+            return;
+        }
+
+        let schedules = scheduleSnap.data().schedules || [];
+
+        for (let index = 0; index < schedules.length; index++) {
+            const schedule = schedules[index];
+            const scheduleId = `schedule${index + 1}`;
+            let isCurrentlyOn = sensorData[scheduleId] === "on";
+
+            // Turn OFF if moisture is high
+            if (currentMoisture > 50 && isCurrentlyOn) {
+                updatedStates[scheduleId] = "off";
+                console.log(`High Moisture (${currentMoisture}%)! Turning OFF ${scheduleId}`);
+            } 
+            // Otherwise, let schedules run normally
+            else if (isCurrentlyOn) {
+                updatedStates[scheduleId] = "on";
+            }
+        }
+
+        // Update Firestore only if changes are needed
+        if (Object.keys(updatedStates).length > 0) {
+            await updateDoc(sensorDocRef, updatedStates, { merge: true });
+            console.log("Instant update applied:", updatedStates);
+        }
+    });
+}
+
+// Start listening for live moisture updates
+listenForMoistureUpdates();
+
+
+let selectedIndex = null;
+
+// Open Modal & Populate Fields
+function openModal(index, schedule) {
+  document.getElementById("updateDescription").value = schedule.description;
+  document.getElementById("updateStartTime").value = schedule.start_time;
+  document.getElementById("updateEndTime").value = schedule.end_time;
+  document.getElementById("updateIndex").value = index;
+
+  document.getElementById("updateModal").style.display = "block";
+}
+
+// Close Modal
+
+// Update Schedule
+document.getElementById("updateForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const index = parseInt(document.getElementById("updateIndex").value, 10); // Ensure index is an integer
+  const newDescription = document.getElementById("updateDescription").value.trim();
+  const newStartTime = document.getElementById("updateStartTime").value.trim();
+  const newEndTime = document.getElementById("updateEndTime").value.trim();
+
+  if (!newDescription || !newStartTime || !newEndTime) {
+    alert("All fields are required!");
+    return;
+  }
+
+  try {
+    const scheduleDocRef = doc(db, "hydrosense", "schedule");
+    const scheduleSnap = await getDoc(scheduleDocRef);
+
+    if (scheduleSnap.exists()) {
+      let schedules = scheduleSnap.data().schedules || [];
+
+      // Ensure index exists
+      if (index >= 0 && index < schedules.length) {
+        schedules[index] = {
+          description: newDescription,
+          start_time: newStartTime,
+          end_time: newEndTime,
+        };
+
+        // Update Firestore
+        await updateDoc(scheduleDocRef, { schedules });
+
+        alert("Schedule updated successfully!");
+        closeModal(); // Close modal only after a successful update
+        fetchSchedules(); // Refresh the schedule list
+      } else {
+        alert("Invalid schedule index.");
+      }
+    } else {
+      alert("No schedules found in Firestore.");
+    }
+  } catch (error) {
+    console.error("Error updating schedule:", error);
+    alert("Error updating schedule: " + error.message);
+  }
+});
+
+window.openChangeUsernameModal = function() {
+        const modal = new bootstrap.Modal(document.getElementById('changeUsernameModal'));
+        modal.show();
+      };
+
+      window.updateUsername = async function() {
+        const newUsername = document.getElementById('newUsername').value.trim();
+        if (newUsername === '') {
+          alert('Username cannot be empty.');
+          return;
+        }
+
+        try {
+          const userDocRef = doc(db, 'hydrosense', 'admin');
+          await updateDoc(userDocRef, { username: newUsername });
+          alert('Username updated successfully!');
+          const modal = bootstrap.Modal.getInstance(document.getElementById('changeUsernameModal'));
+          modal.hide();
+        } catch (error) {
+          console.error('Error updating username:', error);
+          alert('Failed to update username.');
+        }
+      };
+
+// Function to set up Firebase listener only when the element is available
+
+function setupFirebaseListener() {
+    console.log("Checking for soil-moisture element...");
+    
+    // Wait for DOM update
+    setTimeout(() => {
+        const soilMoistureElement = document.getElementById("soil-moisture");
+
+        if (!soilMoistureElement) {
+            console.error("soil-moisture element not found. Ensure it's in your HTML.");
+            return;
+        }
+
+        console.log("soil-moisture element found. Setting up Firebase listener...");
+
+        onSnapshot(doc(db, 'hydrosense', 'sensors'), (docsnap) => {
+            if (docsnap.exists()) {
+                soilMoistureElement.textContent = `${docsnap.data().moisture}`;
+            } else {
+                soilMoistureElement.textContent = "No data";
+            }
+        });
+    }, 500);  // 🔹 Delay to ensure the element is available
+}
+
+// Call setupFirebaseListener when content loads
+document.addEventListener("DOMContentLoaded", () => {
+    setupFirebaseListener();
+  });
+
+document.addEventListener("DOMContentLoaded", () => {
+    setupFirebaseListener();
+    scheduleTable();
+});
+// Fetch schedules from Firestore
+async function scheduleTable() {
+    const scheduleTable = document.getElementById("scheduleTable");
+
+    try {
+        const scheduleDocRef = doc(db, "hydrosense", "schedule");
+        const scheduleSnap = await getDoc(scheduleDocRef);
+
+        if (scheduleSnap.exists()) {
+            const schedules = scheduleSnap.data().schedules || [];
+
+            // Clear previous table content
+            scheduleTable.innerHTML = "";
+
+            schedules.forEach((schedule) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${schedule.description}</td>
+                    <td>${schedule.start_time} - ${schedule.end_time}</td>
+                `;
+                scheduleTable.appendChild(row);
+            });
+
+        } else {
+            scheduleTable.innerHTML = `<tr><td colspan="2">No schedules available</td></tr>`;
+        }
+    } catch (error) {
+        console.error("Error fetching schedules:", error);
+    }
+}
+
+const scheduleDocRef = doc(db, "hydrosense", "requestschedule");
+
+onSnapshot(scheduleDocRef, (docSnapshot) => {
+    if (docSnapshot.exists()) {
+        const data = docSnapshot.data();
+        unreadRequests = data.schedules?.length || 0;
+        updateBellNotification();
+        updateAdminTable(data.schedules);
+        updateAcceptedTable(data.accepted);
+        updateRejectedTable(data.rejected);
+    }
+});
+
+function updateAdminTable(schedules = []) {
+    const tableBody = document.getElementById("admin-table-body");
+    tableBody.innerHTML = "";
+    schedules.forEach((schedule, index) => {
+        tableBody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${schedule.description}</td>
+                <td>${schedule.start_time}</td>
+                <td>${schedule.end_time}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="window.handleRequest(${index}, 'accept')">Accept</button>
+                    <button class="btn btn-danger btn-sm" onclick="window.handleRequest(${index}, 'reject')">Reject</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function updateAcceptedTable(accepted = []) {
+    document.getElementById("accepted-table-container").style.display = accepted.length > 0 ? "block" : "none";
+    const tableBody = document.getElementById("accepted-table-body");
+    tableBody.innerHTML = accepted.map((s, i) => `<tr><td>${i+1}</td><td>${s.description}</td><td>${s.start_time}</td><td>${s.end_time}</td></tr>`).join('');
+}
+
+function updateRejectedTable(rejected = []) {
+    document.getElementById("rejected-table-container").style.display = rejected.length > 0 ? "block" : "none";
+    const tableBody = document.getElementById("rejected-table-body");
+    tableBody.innerHTML = rejected.map((s, i) => `<tr><td>${i+1}</td><td>${s.description}</td><td>${s.start_time}</td><td>${s.end_time}</td></tr>`).join('');
+}
+
+async function handleRequest(index, action) {
+    const requestDocRef = doc(db, "hydrosense", "requestschedule"); // Reference to requests
+    const scheduleDocRef = doc(db, "hydrosense", "schedule"); // Reference to actual schedule
+
+    const requestSnapshot = await getDoc(requestDocRef);
+    const scheduleSnapshot = await getDoc(scheduleDocRef);
+
+    if (!requestSnapshot.exists()) return;
+
+    let requestData = requestSnapshot.data();
+    let schedules = requestData.schedules || [];
+    let selectedSchedule = schedules.splice(index, 1)[0];
+
+    if (!selectedSchedule) return;
+
+    if (action === "accept") {
+        // Add to accepted list in requestschedule
+        requestData.accepted = [...(requestData.accepted || []), selectedSchedule];
+
+        // Add to schedules list in schedule document
+        let scheduleData = scheduleSnapshot.exists() ? scheduleSnapshot.data() : { schedules: [] };
+        scheduleData.schedules = [...(scheduleData.schedules || []), selectedSchedule];
+
+        // Update the "schedule" document
+        await setDoc(scheduleDocRef, scheduleData);
+    } else {
+        // Add to rejected list
+        requestData.rejected = [...(requestData.rejected || []), selectedSchedule];
+    }
+
+    // Update the "requestschedule" document
+    await updateDoc(requestDocRef, {
+        schedules,
+        accepted: requestData.accepted,
+        rejected: requestData.rejected
+    });
+
+    alert(`Schedule ${action === "accept" ? "accepted and added to schedule" : "rejected"} successfully!`);
+}
+
+window.handleRequest = handleRequest;
+
+    </script>
+    <script>
+      let unreadRequests = 0;
+
+function logout() {
+    window.location.href = "login.html";
+}
+
+function showRequests() {
+    document.getElementById("requestModal").style.display = "block"; // Show popup
+    unreadRequests = 0;
+    updateBellNotification();
+}
+
+function closeRequests() {
+    document.getElementById("requestModal").style.display = "none"; // Hide popup
+}
+        function updateBellNotification() {
+            const notificationBadge = document.getElementById("notificationCount");
+            notificationBadge.innerText = unreadRequests;
+            notificationBadge.style.display = unreadRequests > 0 ? "inline-block" : "none";
+        }
+
+window.showRequests = showRequests;
+window.closeRequests = closeRequests;
+window.updateBellNotification = updateBellNotification;
+
+
+  //water flow control tab
+    document.getElementById("water_value").addEventListener("input", function(event) {
+      const value = event.target.value;
+      const errorMessage = document.getElementById("error-message");
+      
+      if (isNaN(value) || value.trim() === "") {
+        errorMessage.style.display = "block";
+      } else {
+        errorMessage.style.display = "none";
+      }
+    });
+
+    const apiKey = "8020c4b4197246d893975931252703 ";
+const city = "Madgaon, IN";
+
+async function fetchTemperature() {
+    try {
+        const response = await fetch(
+            `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}`
+        );
+        const data = await response.json();
+
+        const tempElement = document.getElementById("soil-temp");
+        if (tempElement) {
+            tempElement.innerText = ` ${city}: ${data.current.temp_c}°C`;
+        } else {
+            console.error("Element with ID 'soil-temp' not found.");
+        }
+    } catch (error) {
+        console.error("Error fetching temperature:", error);
+        const tempElement = document.getElementById("soil-temp");
+        if (tempElement) tempElement.innerText = "Error fetching data.";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    fetchTemperature();
+});
+  </script> 
+  </body>
+</html>

@@ -1,0 +1,459 @@
+body {
+  font-family: "Times New Roman", Times, serif;
+}      
+.dropdown-menu {
+  z-index: 1050; /* Ensure it's above other elements */
+}
+
+      /* Avatar Styling */
+      .imgcontainer {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+      }
+
+      /* Button Styles */
+      .modal button {
+        width: 100%; /* Full width for buttons */
+        padding: 12px 0;
+      }
+
+      .cancelbtn {
+        width: 100%;
+        background-color: #f44336;
+        color: white;
+      }
+
+      .loginbtn {
+        width: 100%;
+        background-color: #4caf50;
+        color: white;
+      }
+      .nav-container {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        padding: 10px 0;
+      }
+
+      /* New Section Styles */
+      .sections {
+        display: flex;
+        justify-content: space-around;
+        padding: 40px 0;
+        background-color: #f8f9fa;
+        border-top: 1px solid #ddd;
+        border-bottom: 1px solid #ddd;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .section-item {
+        font-size: 22px;
+        font-weight: 600;
+        color: #333;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.3s ease;
+        padding: 12px 18px;
+        border-radius: 3px; /* Reduced border-radius for sharper corners */
+        background-color: #ffffff;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        width: 200px; /* Wider box for a rectangle look */
+        height: 50px; /* Explicit height for rectangular shape */
+        display: flex; /* Center the content */
+        justify-content: center;
+        align-items: center;
+        padding: 10px 15px;
+        margin: 5px 0;
+        
+      }
+      
+
+      .section-item:hover {
+        color: #fff;
+        background-color: #007bff;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .section-item:active {
+        transform: translateY(1px);
+        box-shadow: none;
+      }
+
+      .section-item:focus {
+        outline: none;
+      }
+
+      /* Responsive design for smaller screens */
+      @media (max-width: 768px) {
+        .sections {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .section-item {
+          margin-bottom: 15px;
+          width: 80%; /* Adjust width on small screens */
+        }
+      }
+
+
+
+
+
+      /* Hide default checkbox
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+Styling the switch
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+}
+
+/* Background of switch */
+/* .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 25px;
+} */
+
+/* Switch circle */
+/* .slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 4px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+} */
+
+/* When checkbox is checked */
+/* input:checked + .slider {
+  background-color: #28a745;
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+} */
+
+/* Align toggle button in table */
+/* .toggle-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}  */
+
+
+
+
+    /* Button styles */
+    .btn {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.3s, transform 0.3s;
+    }
+
+    .btn-on {
+      background-color: green;
+      color: white;
+    }
+
+    .btn-off {
+      background-color: red;
+      color: white;
+    }
+
+    /* Hover effect */
+    .btn:hover {
+      transform: scale(1.1);
+    }
+
+    .btn-on:hover {
+      background-color: darkgreen;
+    }
+
+    .btn-off:hover {
+      background-color: darkred;
+    }
+
+    /* Message box */
+    .message {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: lightblue;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+
+
+
+
+    .form-switch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+  }
+  
+  .form-switch input[type="checkbox"] {
+      width: 50px;
+      height: 25px;
+      appearance: none;
+      background-color: #ccc;
+      border-radius: 15px;
+      position: relative;
+      cursor: pointer;
+  }
+  
+  .form-switch input[type="checkbox"]:checked {
+      background-color: #28a745; /* Green when ON */
+  }
+  
+  .form-switch input[type="checkbox"]::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 2.5px;
+      left: 5px;
+      transition: 0.3s;
+  }
+  
+  .form-switch input[type="checkbox"]:checked::before {
+      left: 25px;
+  }
+  
+  .toggle-label {
+      font-weight: bold;
+  }
+  
+      /*time-sched*/
+      .schedule-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+      }
+      h1 {
+        text-align: center;
+        color: #0056b3;
+        margin-bottom: 1.5rem;
+      }
+      .btn-primary {
+        background-color: #007bff;
+        border: none;
+      }
+      .btn-primary:hover {
+        background-color: #0056b3;
+      }
+      table {
+        width: 100%;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        padding: 10px;
+        text-align: center;
+        border: 1px solid #ddd;
+      }
+      th {
+        background-color: #007bff;
+        color: white;
+      }
+
+  
+      .home-container-main table,
+      .schedule-container table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      
+      .home-container-main th,
+      .home-container-main td,
+      .schedule-container th,
+      .schedule-container td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: center;
+      }
+      
+      
+      .home-container-main th,
+      .schedule-container th {
+        background-color: #007bff;
+        color: #fff;
+      
+      }
+      
+      
+      .home-container {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin-top: 30px;
+      }
+      
+      .info-box {
+        width: 45%;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        background-color: white;
+      }
+      
+      .info-box h3, .info-box h4 {
+        text-align: center;
+        color: #0056b3;
+      }
+      
+      
+
+  .home-container-main th,
+.schedule-container th {
+  background-color: #007bff;
+  color: #fff;
+
+}
+
+
+.home-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-top: 70px;
+}
+
+.info-box {
+  width: 45%;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: white;
+}
+
+.info-box h3, .info-box h4 {
+  text-align: center;
+  color: #0056b3;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 250px; /* Adjust as needed */
+  background-color: lightblue;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-content {
+  margin-left: 250px; /* Same width as sidebar */
+  padding: 20px;
+}
+
+.col-md-4 img.img-fluid.rounded-circle {
+  width: 100px; /* Adjust the size as needed for a small round profile picture */
+  height: 100px; /* Ensure it's a circle by making width and height equal */
+  object-fit: cover; /* Maintain aspect ratio and cover the circle */
+  border-radius: 50%; /* Creates the circular shape */
+  border: 3px solid #ddd; /* Optional: Add a subtle border */
+  margin-bottom: 10px;}
+
+
+/* About Us Section */
+.container.mt-5 {
+  margin-top: 3rem !important; /* Adjust top margin as needed */
+  padding: 30px;
+}
+
+.container.mt-5 p.text-center {
+  font-size: 1.1rem; /* Slightly adjusted font size */
+  color: #555;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+
+/* Team Section Heading */
+.team-heading {
+  text-align: center;
+  font-size: 2rem;
+  color: #333;
+  margin-bottom: 2.5rem;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 10px;
+}
+
+/* Team Member Column */
+.row.mt-4.text-center {
+  margin-top: 0rem !important; /* Adjust spacing between rows */
+
+}
+
+.col-md-4 {
+  padding: 20px;
+  margin-bottom: 30px; /* Space between team member blocks */
+}
+
+/* Team Member Image */
+.col-md-4 img.img-fluid.rounded-circle {
+  width: 120px; /* Slightly larger profile picture */
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 5px solid #f8f9fa; /* Light border */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  margin-bottom: 15px;
+}
+
+/* Team Member Name */
+.col-md-4 h5 {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #2c3e50; /* A darker color for names */
+  margin-bottom: 8px;
+}
+
+/* Team Member Role */
+.col-md-4 p {
+  font-size: 1rem;
+  color: #777;
+  margin-bottom: 0;
+}
+
+/* Responsive Adjustments (Optional) */
+@media (max-width: 768px) {
+  .col-md-4 {
+      margin-bottom: 20px;
+  }
+}
