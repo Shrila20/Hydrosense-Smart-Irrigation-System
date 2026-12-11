@@ -48,6 +48,22 @@ Hydrosense/
 5. Open `login.html` using a local development server or suitable static web server.
 6. Sign up or log in using the available user roles.
 
+## Screenshots
+
+### Admin Interface
+
+![Admin Dashboard](Screenshots/Admin_Dashboard.png)
+
+![Admin Home](Screenshots/Admin_Home.png)
+
+![Admin Time Schedule](Screenshots/Admin_Time-Schedule.png)
+
+### Worker Interface
+
+![Worker Dashboard](Screenshots/Worker_Dashboard.png)
+
+![Worker Time Schedule](Screenshots/Worker_Time-Schedule.png)
+
 ## Project Objective
 The main objective of Hydrosense is to promote efficient water management by combining irrigation scheduling, monitoring and water flow control in one platform.
 
